@@ -8,6 +8,13 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Changed
+- The Desktop and Web boot scenes set up SDL3 Audio after display and input,
+  so a project with deki-audio has sound. An existing project gets it with
+  **Update** on its platform.
+
 ## 0.40.0
 
 ### Changed

@@ -10,6 +10,8 @@
           "components": [
             {
               "properties": {
+                "draw2DOnGpu": true,
+                "presentThroughOpenGL": true,
                 "windowScale": 1
               },
               "type": "DekiSdl3::SDL3DisplaySetup"
@@ -31,6 +33,7 @@
           "components": [
             {
               "properties": {
+                "enableGamepad": true,
                 "enableKeyboard": true,
                 "enableMouse": true
               },
@@ -39,6 +42,29 @@
           ],
           "id": 601,
           "name": "SDL3 Input",
+          "transform": {
+            "rotation": 0.0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "active": true,
+          "children": [],
+          "components": [
+            {
+              "properties": {
+                "channels": 2,
+                "initialVolume": 100,
+                "sampleRate": 48000
+              },
+              "type": "DekiSdl3::SDL3AudioSetup"
+            }
+          ],
+          "id": 602,
+          "name": "SDL3 Audio",
           "transform": {
             "rotation": 0.0,
             "scaleX": 1.0,
@@ -59,6 +85,10 @@
               {
                 "id": 601,
                 "typeId": 577352591
+              },
+              {
+                "id": 602,
+                "typeId": 3555996277
               }
             ]
           },
