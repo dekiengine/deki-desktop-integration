@@ -57,7 +57,7 @@
             {
               "properties": {
                 "channels": 2,
-                "initialVolume": 100,
+                "initialVolume": 50,
                 "sampleRate": 48000
               },
               "type": "DekiSdl3::SDL3AudioSetup"
