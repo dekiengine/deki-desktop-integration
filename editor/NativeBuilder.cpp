@@ -687,6 +687,7 @@ bool NativeBuilder::GenerateCMakeLists(const std::string& projectPath, const std
     options.engineLogsAlways = true;
     options.enableLogging = m_BuildOptions.enableLogging;
     options.enableInternalLogging = m_BuildOptions.enableInternalLogging;
+    options.development = m_BuildOptions.development;
     options.platformFlagsOwnOptimisation = false;
     options.libraries.push_back(Sdl3Library());
 
