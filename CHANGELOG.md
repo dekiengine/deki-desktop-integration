@@ -8,13 +8,15 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.50.0
 
 ### Added
 - Development builds: the Build panel's Development Build reaches the game
   (`DEKI_DEVELOPMENT`), so the editor's Frame Debugger can take its frames.
 
 ### Changed
+- `minEngine` 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
 - The Desktop and Web boot scenes set up SDL3 Audio after display and input,
   so a project with deki-audio has sound. An existing project gets it with
   **Update** on its platform.
