@@ -28,7 +28,7 @@ using namespace DekiDesktop;
 extern "C"
 {
     /// Registers the package's components once. Returns how many it has.
-    DEKI_DESKTOP_HAL_API int DekiDesktopHALEnsureRegistered(void)
+    DEKI_DESKTOP_HAL_API int DekiDesktopHALEnsureRegistered()
     {
         if (s_DesktopHALRegistered)
         {
@@ -46,12 +46,12 @@ extern "C"
     // Plugin metadata, read when the package is loaded as a DLL
     // =============================================================================
 
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki Desktop HAL Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -60,17 +60,17 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         s_DesktopHALRegistered = false;
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiDesktopHALGetAutoComponentCount();
     }
@@ -80,7 +80,7 @@ extern "C"
         return ::DekiDesktopHALGetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         DekiDesktopHALEnsureRegistered();
     }
@@ -89,7 +89,7 @@ extern "C"
     // Package-specific API, prefixed so linked DLLs do not clash
     // =============================================================================
 
-    DEKI_DESKTOP_HAL_API const char* DekiDesktopHALGetName(void)
+    DEKI_DESKTOP_HAL_API const char* DekiDesktopHALGetName()
     {
         return "Desktop HAL";
     }

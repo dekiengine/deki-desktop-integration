@@ -815,11 +815,10 @@ CMakeGen::ExecutableLibrary NativeBuilder::Sdl3Library() const
 //   flash/ <- project_data.bin, the boot scene and assets/ (F:/assets/),
 //             written by FirmwareBuildService into <build>/spiffs_data
 // S:/ (storage/) belongs to the game to write; a build leaves it empty.
-bool NativeBuilder::DeployPartitions(const std::string& projectPath, const std::string& buildDir,
+bool NativeBuilder::DeployPartitions([[maybe_unused]] const std::string& projectPath, const std::string& buildDir,
                                      BuildOutputCallback outputCallback)
 {
     const fs::path binDir = fs::path(buildDir) / "build" / "bin";
-    (void)projectPath;
     const std::pair<fs::path, const char*> partitions[] = {
         { fs::path(buildDir) / "spiffs_data", "flash" },
     };
@@ -962,7 +961,7 @@ std::unique_ptr<IPlatformEditorUI> NativeBuilder::CreateEditorUI(const PlatformC
 
 extern "C"
 {
-    DEKI_BUILDER_API const DekiBuilderAbi* DekiBuilderGetAbi(void)
+    DEKI_BUILDER_API const DekiBuilderAbi* DekiBuilderGetAbi()
     {
         static const DekiBuilderAbi kAbi =
             DekiBuilderThisAbi(static_cast<uint32_t>(sizeof(DekiEditor::PlatformConfig)),
@@ -970,15 +969,15 @@ extern "C"
         return &kAbi;
     }
 
-    DEKI_BUILDER_API const char* DekiBuilderGetName(void)
+    DEKI_BUILDER_API const char* DekiBuilderGetName()
     {
         return "Desktop and Web Builders";
     }
-    DEKI_BUILDER_API const char* DekiBuilderGetVersion(void)
+    DEKI_BUILDER_API const char* DekiBuilderGetVersion()
     {
         return "1.0.0";
     }
-    DEKI_BUILDER_API int DekiBuilderGetBuilderCount(void)
+    DEKI_BUILDER_API int DekiBuilderGetBuilderCount()
     {
         return 2;
     }
@@ -1013,7 +1012,7 @@ extern "C"
         }
     }
 
-    DEKI_PLUGIN_API unsigned int DekiPluginGetImGuiContextSize(void)
+    DEKI_PLUGIN_API unsigned int DekiPluginGetImGuiContextSize()
     {
         return sizeof(ImGuiContext);
     }
