@@ -58,6 +58,8 @@ public:
     }
 
     std::string GetFrameworkId() const override { return "native"; }
+    // The deepest seen: a package's objects, under build/CMakeFiles/DekiGame.dir/...; CMake shortens longer ones itself
+    size_t LongestBuildPath(const std::string& projectPath) const override { return projectPath.size() + 145; }
     // Seen to build under a folder named in Greek on a Western Windows,
     // with the editor's own compiler, which its download makes read any
     // path. An editor built from source uses the compiler it was built
