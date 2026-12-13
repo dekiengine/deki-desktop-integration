@@ -8,8 +8,8 @@
 namespace DekiEditor
 {
 
-/// Finds the system C++ compilers (MSVC, MinGW, GCC, Clang) and CMake, and
-/// runs build commands for native desktop targets.
+/// Finds the editor's own C++ compiler, the only one a Desktop build uses,
+/// and CMake, and runs build commands for native desktop targets.
 class NativeToolchain
 {
 public:
@@ -24,7 +24,6 @@ public:
 
     // Compiler detection
     void ScanSystemCompilers() const;
-    std::string FindVSInstallation() const;
     std::string FindCMake() const;
 
     // Toolchain status

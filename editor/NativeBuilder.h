@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deki-editor/BundledToolchain.h>
 #include <deki-editor/IconsTabler.h>
 #include <deki-editor/Localization.h>
 
@@ -57,8 +58,18 @@ public:
     }
 
     std::string GetFrameworkId() const override { return "native"; }
-    // Seen to build under a folder named in Greek on a Western Windows.
-    bool BuildsInAnyFolder() const override { return true; }
+    // Seen to build under a folder named in Greek on a Western Windows,
+    // with the editor's own compiler, which its download makes read any
+    // path. An editor built from source uses the compiler it was built
+    // with, which may not.
+    bool BuildsInAnyFolder() const override
+    {
+#ifdef _WIN32
+        return DekiEditor::HasBundledToolchain();
+#else
+        return true;
+#endif
+    }
     // DeployPartitions copies this beside the executable as flash/.
     std::string GetBootPayloadDirectory(const std::string& projectPath) const override
     {

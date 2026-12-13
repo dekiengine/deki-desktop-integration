@@ -32,8 +32,18 @@ public:
     const char* GetIcon() const override { return ICON_TI_WORLD; }
     const char* GetDescription() const override { return TrMark("Play your project in a web browser"); }
     std::string GetFrameworkId() const override { return "web"; }
-    // Seen to build under a folder named in Greek on a Western Windows.
-    bool BuildsInAnyFolder() const override { return true; }
+    // Seen to build under a folder named in Greek on a Western Windows,
+    // with the editor's own compiler, which its download makes read any
+    // path. An editor built from source uses the compiler it was built
+    // with, which may not.
+    bool BuildsInAnyFolder() const override
+    {
+#ifdef _WIN32
+        return DekiEditor::HasBundledToolchain();
+#else
+        return true;
+#endif
+    }
     std::string GetBuildDirectory(const std::string& projectPath) const override;
 
     bool GenerateBuildFiles(const std::string& projectPath, const PlatformConfig& config,

@@ -112,7 +112,7 @@ void NativeToolchain::ScanSystemCompilers() const
     // First, the compiler the editor builds everything with: the toolchain
     // its download carries, or the one it was built with. A Desktop build
     // uses it (NativeBuilder), so a computer with no compiler of its own
-    // builds too; the ones below are what else this computer has.
+    // builds too.
     {
         const std::string own = DekiEditor::ProjectCxxCompiler();
         m_EditorCompiler = own;
@@ -127,127 +127,9 @@ void NativeToolchain::ScanSystemCompilers() const
         }
     }
 
-    try
-    {
-#ifdef _WIN32
-        // Visual Studio / MSVC
-        std::string vsPath = FindVSInstallation();
-        if (!vsPath.empty())
-        {
-            CompilerInfo info;
-            info.name = "MSVC (Visual Studio)";
-
-            fs::path vcTools = fs::path(vsPath) / "VC" / "Tools" / "MSVC";
-            if (fs::exists(vcTools))
-            {
-                try
-                {
-                    for (const auto& versionDir : fs::directory_iterator(vcTools))
-                    {
-                        if (versionDir.is_directory())
-                        {
-                            fs::path clPath = versionDir.path() / "bin" / "Hostx64" / "x64" / "cl.exe";
-                            if (fs::exists(clPath))
-                            {
-                                info.compilerPath = clPath.string();
-                                info.version = versionDir.path().filename().string();
-
-                                fs::path linkPath = versionDir.path() / "bin" / "Hostx64" / "x64" / "link.exe";
-                                if (fs::exists(linkPath))
-                                {
-                                    info.linkerPath = linkPath.string();
-                                }
-                                break;
-                            }
-                        }
-                    }
-                }
-                catch (const std::exception&)
-                {
-                }
-            }
-
-            info.isValid = !info.compilerPath.empty() && fs::exists(info.compilerPath);
-            if (info.isValid)
-            {
-                m_Compilers.push_back(info);
-            }
-        }
-
-        // MinGW / MSYS2
-        std::vector<std::string> mingwPaths = { "C:/msys64/mingw64/bin/g++.exe", "C:/mingw64/bin/g++.exe",
-                                                "C:/MinGW/bin/g++.exe" };
-
-        for (const auto& gppPath : mingwPaths)
-        {
-            if (fs::exists(gppPath))
-            {
-                CompilerInfo info;
-                info.name = "MinGW-w64";
-                info.compilerPath = gppPath;
-                info.isValid = true;
-                m_Compilers.push_back(info);
-                break;
-            }
-        }
-#else
-        // Linux / macOS: g++ or clang++
-        std::vector<std::pair<std::string, std::string>> compilers = { { "/usr/bin/g++", "GCC" },
-                                                                       { "/usr/bin/clang++", "Clang" },
-                                                                       { "/usr/local/bin/g++", "GCC (local)" },
-                                                                       { "/usr/local/bin/clang++", "Clang (local)" } };
-
-        for (const auto& [path, name] : compilers)
-        {
-            if (fs::exists(path))
-            {
-                CompilerInfo info;
-                info.name = name;
-                info.compilerPath = path;
-                info.isValid = true;
-                m_Compilers.push_back(info);
-            }
-        }
-#endif
-    }
-    catch (const std::exception&)
-    {
-    }
-}
-
-std::string NativeToolchain::FindVSInstallation() const
-{
-#ifdef _WIN32
-    std::string vswherePath = "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe";
-
-    if (fs::exists(vswherePath))
-    {
-        std::string cmd = "\"" + vswherePath + "\" -latest -property installationPath";
-        std::string result = RunCommandSilent(cmd);
-
-        if (!result.empty() && fs::exists(result))
-        {
-            std::replace(result.begin(), result.end(), '\\', '/');
-            return result;
-        }
-    }
-
-    // No vswhere: try the usual install folders.
-    std::vector<std::string> vsPaths = { "C:/Program Files/Microsoft Visual Studio/2022/Community",
-                                         "C:/Program Files/Microsoft Visual Studio/2022/Professional",
-                                         "C:/Program Files/Microsoft Visual Studio/2022/Enterprise",
-                                         "C:/Program Files (x86)/Microsoft Visual Studio/2019/Community",
-                                         "C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional" };
-
-    for (const auto& path : vsPaths)
-    {
-        if (fs::exists(path))
-        {
-            return path;
-        }
-    }
-#endif
-    return "";
+    // Nothing else is listed: a Desktop build uses the editor's compiler
+    // and no other (NativeBuilder), so another one found on this computer
+    // would only look usable.
 }
 
 std::string NativeToolchain::FindCMake() const
@@ -309,15 +191,10 @@ std::string NativeToolchain::GetStatus() const
 
     if (m_Compilers.empty())
     {
-        // Where it looked, so the cause can be seen: the editor's own first.
-        const std::string looked = "the editor's (" + (m_EditorCompiler.empty() ? std::string("none") : m_EditorCompiler) +
-#ifdef _WIN32
-                                   "), Visual Studio, C:/msys64/mingw64/bin, C:/mingw64/bin";
-        return "No C++ compiler found; looked for " + looked + ". Install Visual Studio or MinGW.";
-#else
-                                   "), /usr/bin and /usr/local/bin (g++, clang++)";
-        return "No C++ compiler found; looked for " + looked + ". Install GCC or Clang.";
-#endif
+        // Where it looked, so the cause can be seen.
+        return "The editor's compiler is missing (" +
+               (m_EditorCompiler.empty() ? std::string("none") : m_EditorCompiler) +
+               "). Download Deki again and extract all of it.";
     }
 
     if (m_CMakePath.empty())
@@ -351,14 +228,10 @@ std::vector<ToolchainComponent> NativeToolchain::GetComponents() const
     {
         ToolchainComponent comp;
         comp.id = "compiler";
-#ifdef _WIN32
-        comp.displayName = TrMark("C++ Compiler (Visual Studio / MinGW)");
-#else
-        comp.displayName = TrMark("C++ Compiler (GCC / Clang)");
-#endif
+        comp.displayName = TrMark("The editor's compiler");
         comp.status = ToolchainComponentStatus::NotInstalled;
         comp.canInstall = false;
-        comp.tooltip = TrMark("Install a C++ compiler to build native targets");
+        comp.tooltip = TrMark("Missing from Deki's folder. Download Deki again and extract all of it.");
         components.push_back(comp);
     }
 
