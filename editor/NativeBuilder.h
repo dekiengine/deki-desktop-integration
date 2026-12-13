@@ -57,6 +57,8 @@ public:
     }
 
     std::string GetFrameworkId() const override { return "native"; }
+    // Seen to build under a folder named in Greek on a Western Windows.
+    bool BuildsInAnyFolder() const override { return true; }
     // DeployPartitions copies this beside the executable as flash/.
     std::string GetBootPayloadDirectory(const std::string& projectPath) const override
     {

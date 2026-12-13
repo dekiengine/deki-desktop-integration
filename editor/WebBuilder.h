@@ -32,6 +32,8 @@ public:
     const char* GetIcon() const override { return ICON_TI_WORLD; }
     const char* GetDescription() const override { return TrMark("Play your project in a web browser"); }
     std::string GetFrameworkId() const override { return "web"; }
+    // Seen to build under a folder named in Greek on a Western Windows.
+    bool BuildsInAnyFolder() const override { return true; }
     std::string GetBuildDirectory(const std::string& projectPath) const override;
 
     bool GenerateBuildFiles(const std::string& projectPath, const PlatformConfig& config,
